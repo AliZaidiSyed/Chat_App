@@ -21,7 +21,6 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
   final _nameController = TextEditingController();
 
-  //to pick image from gallery
   Future<void> _pickImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
@@ -31,8 +30,6 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       });
     }
   }
-
-  // method to create a group
 
   Future<void> _createGroup() async {
     if (_nameController.text.trim().isEmpty) {
@@ -55,10 +52,11 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     final chatService = ref.read(groupChatServiceProvider);
     String? photoURL;
 
-    //upload group image if selected
     if (_groupImage != null) {
       photoURL = await chatService.uploadImage(
-          _groupImage!, "group_${DateTime.now().millisecondsSinceEpoch}");
+        _groupImage!,
+        "group_${DateTime.now().millisecondsSinceEpoch}",
+      );
     }
 
     final result = await chatService.createGroup(
@@ -69,7 +67,6 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
     setState(() => _isCreated = false);
     if (result == "success" && mounted) {
-   //   ref.invalidate(groupProvider);
       Navigator.pop(context);
       showAppSnackbar(
         context: context,
@@ -109,132 +106,142 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
             )
           else
             TextButton(
-                onPressed: () {
-                  _createGroup();
-                },
-                child: Text("Create")),
+              onPressed: () {
+                _createGroup();
+              },
+              child: Text("Create"),
+            ),
         ],
       ),
-      body: Column(
-        children: [
-          //group profile image
-          GestureDetector(
-            onTap: _pickImage,
-            child: Stack(
-              children: [
-                CircleAvatar(
-                  radius: 50,
-                  backgroundImage:
-                  _groupImage != null ? FileImage(_groupImage!) : null,
-                  child: _groupImage == null
-                      ? Icon(Icons.group, size: 50, color: Colors.grey)
-                      : null,
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 640,
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    children: [
+                      GestureDetector(
+                        onTap: _pickImage,
+                        child: Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 50,
+                              backgroundImage: _groupImage != null
+                                  ? FileImage(_groupImage!)
+                                  : null,
+                              child: _groupImage == null
+                                  ? Icon(Icons.group, size: 50, color: Colors.grey)
+                                  : null,
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: CircleAvatar(
+                                radius: 16,
+                                backgroundColor: Theme.of(context).primaryColor,
+                                child: Icon(
+                                  Icons.camera_alt,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: TextField(
+                          controller: _nameController,
+                          decoration: InputDecoration(
+                            labelText: "Group Name",
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 20),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Select Members (Friends Only)",
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: 16),
+                    ],
+                  ),
                 ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: CircleAvatar(
-                    radius: 16,
-                    backgroundColor: Theme.of(context).primaryColor,
-                    child: Icon(
-                      Icons.camera_alt,
-                      size: 16,
-                      color: Colors.white,
-                    ),
+                users.when(
+                  data: (userList) {
+                    if (userList.isEmpty) {
+                      return const SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(child: Text("No friends available")),
+                      );
+                    }
+                    return SliverList.builder(
+                      itemCount: userList.length,
+                      itemBuilder: (context, index) {
+                        final user = userList[index];
+                        final isSelected = _selectedMembers.contains(user.uid);
+                        return FutureBuilder<bool>(
+                          future: ref
+                              .read(groupChatServiceProvider)
+                              .areUserFriends(
+                                ref.read(groupChatServiceProvider).currentUserId,
+                                user.uid,
+                              ),
+                          builder: (context, snapshot) {
+                            if (snapshot.data != true) return SizedBox();
+                            return CheckboxListTile.adaptive(
+                              value: isSelected,
+                              onChanged: (value) {
+                                setState(() {
+                                  if (value == true) {
+                                    _selectedMembers.add(user.uid);
+                                  } else {
+                                    _selectedMembers.remove(user.uid);
+                                  }
+                                });
+                              },
+                              title: Text(user.name),
+                              subtitle: Text(user.email),
+                              secondary: CircleAvatar(
+                                backgroundImage: user.photoURL != null
+                                    ? NetworkImage(user.photoURL!)
+                                    : null,
+                                child: user.photoURL == null
+                                    ? Text(user.name[0].toUpperCase())
+                                    : null,
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                  error: (error, _) => SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text("Error $error")),
+                  ),
+                  loading: () => const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(
-            height: 20,
-          ),
-          //group name
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              controller: _nameController,
-              decoration: InputDecoration(
-                labelText: "Group Name",
-                border: OutlineInputBorder(),
-              ),
-            ),
-          ),
-          SizedBox(
-            height: 20,
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Select Members (Friends Only)",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ),
-
-          SizedBox(
-            height: 16,
-          ),
-          //member selection
-          Expanded(
-            child: users.when(
-              data: (userList) {
-                if (userList.isEmpty) {
-                  return Center(
-                    child: Text("No friends available"),
-                  );
-                }
-                return ListView.builder(
-                  itemCount: userList.length,
-                  itemBuilder: (context, index) {
-                    final user = userList[index];
-                    final isSelected = _selectedMembers.contains(user.uid);
-                    return FutureBuilder<bool>(
-                      future: ref
-                          .read(groupChatServiceProvider)
-                          .areUserFriends(
-                          ref.read(groupChatServiceProvider).currentUserId,
-                          user.uid),
-                      builder: (context, snapshot) {
-                        if (snapshot.data != true) return SizedBox();
-                        return CheckboxListTile.adaptive(
-                          value: isSelected,
-                          onChanged: (value) {
-                            setState(() {
-                              if (value == true) {
-                                _selectedMembers.add(user.uid);
-                              } else {
-                                _selectedMembers.remove(user.uid);
-                              }
-                            });
-                          },
-                          title: Text(user.name),
-                          subtitle: Text(user.email),
-                          secondary: CircleAvatar(
-                            backgroundImage: user.photoURL != null
-                                ? NetworkImage(user.photoURL!)
-                                : null,
-                            child: user.photoURL == null
-                                ? Text(user.name[0].toUpperCase())
-                                : null,
-                          ),
-                        );
-                      },
-                    );
-                  },
-                );
-              },
-              error: (error, _) => Center(
-                child: Text("Error $error"),
-              ),
-              loading: () => Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          )
-        ],
+        ),
       ),
     );
   }

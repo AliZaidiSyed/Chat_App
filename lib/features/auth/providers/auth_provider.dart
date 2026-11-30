@@ -2,34 +2,28 @@ import 'package:chat_app/features/auth/models/auth_model.dart';
 
 import 'package:flutter_riverpod/legacy.dart';
 
+class AuthFormNotifier extends StateNotifier<AuthFormState> {
+  AuthFormNotifier() : super(AuthFormState());
 
-class AuthFormNotifier extends StateNotifier<AuthFormState>{
-  AuthFormNotifier():super(AuthFormState());
-
-  void togglePasswordVisibility(){
-    state=state.copyWith(isPasswordHidden:
-    !state.isPasswordHidden);
-
+  void togglePasswordVisibility() {
+    state = state.copyWith(isPasswordHidden: !state.isPasswordHidden);
   }
 
-
-  void updateName(String name){
+  void updateName(String name) {
     String? nameError;
-    if(name.isNotEmpty && name.length<6){
-      nameError="Provide your full name";
+    if (name.isNotEmpty && name.length < 6) {
+      nameError = "Provide your full name";
     }
-    state=state.copyWith(name:name,nameError:nameError);
-
+    state = state.copyWith(name: name, nameError: nameError);
   }
 
-  void updateEmail(String email){
+  void updateEmail(String email) {
     String? emailError;
-    if(email.isNotEmpty &&
-        !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)){
-      emailError="Enter a valid email";
-
+    if (email.isNotEmpty &&
+        !RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
+      emailError = "Enter a valid email";
     }
-    state=state.copyWith(email:email,emailError:emailError);
+    state = state.copyWith(email: email, emailError: emailError);
   }
 
   void updatePassword(String password) {
@@ -40,13 +34,13 @@ class AuthFormNotifier extends StateNotifier<AuthFormState>{
     state = state.copyWith(password: password, passwordError: passwordError);
   }
 
+  void setLoading(bool isLoading) {
+    state = state.copyWith(isLoading: isLoading);
+  }
+}
 
-  void setLoading(bool isLoading){
-    state=state.copyWith(isLoading:isLoading);
-  }}
-
-  final authFormProvider=StateNotifierProvider<AuthFormNotifier,AuthFormState>(
-      (ref){
-        return AuthFormNotifier();
-      }
-  );
+final authFormProvider = StateNotifierProvider<AuthFormNotifier, AuthFormState>(
+  (ref) {
+    return AuthFormNotifier();
+  },
+);

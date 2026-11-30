@@ -30,11 +30,7 @@ class _ThreeDotsState extends State<ThreeDots>
     return ScaleTransition(
       scale: CurvedAnimation(
         parent: _controller,
-        curve: Interval(
-          index / 3,
-          (index + 1) / 3,
-          curve: Curves.easeInOut,
-        ),
+        curve: Interval(index / 3, (index + 1) / 3, curve: Curves.easeInOut),
       ),
       child: Container(
         width: 5,
@@ -50,14 +46,15 @@ class _ThreeDotsState extends State<ThreeDots>
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(3, _buildDot)
           .map(
             (dot) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: dot,
-        ),
-      )
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: dot,
+            ),
+          )
           .toList(),
     );
   }

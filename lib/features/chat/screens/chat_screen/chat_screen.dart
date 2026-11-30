@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:io';
 
@@ -21,11 +20,7 @@ class ChatScreen extends ConsumerStatefulWidget {
   final String chatId;
   final UserModel otherUser;
 
-  const ChatScreen({
-    super.key,
-    required this.chatId,
-    required this.otherUser,
-  });
+  const ChatScreen({super.key, required this.chatId, required this.otherUser});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -61,7 +56,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     _chatStream = ref.read(chatServiceProvider).getChatMessages(widget.chatId);
   }
 
-  // Typing indicator handler
   void _handleTextChange(String text) {
     _typingDebounceTimer?.cancel();
     if (text.trim().isNotEmpty && _isTextFieldFocused) {
@@ -172,6 +166,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       appBar: AppBar(
         forceMaterialTransparency: true,
         backgroundColor: AppColors.background,
+        titleSpacing: 8,
         title: UserChatProfile(widget: widget),
         actions: [
           actionButton(
@@ -231,234 +226,235 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               }
             },
             itemBuilder: (BuildContext context) => [
-              const PopupMenuItem(
-                value: "unfriend",
-                child: Text("Unfriend"),
-              ),
+              const PopupMenuItem(value: "unfriend", child: Text("Unfriend")),
             ],
           ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: StreamBuilder(
-              stream: _chatStream,
-              builder: (context, AsyncSnapshot snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 800,
+            child: Column(
+              children: [
+                Expanded(
+                  child: StreamBuilder(
+                    stream: _chatStream,
+                    builder: (context, AsyncSnapshot snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
 
-                if (snapshot.hasError) {
-                  return Center(child: Text("Error: ${snapshot.error}"));
-                }
+                      if (snapshot.hasError) {
+                        return Center(child: Text("Error: ${snapshot.error}"));
+                      }
 
-                final messages = snapshot.data ?? [];
+                      final messages = snapshot.data ?? [];
 
-                if (snapshot.hasData && messages.isNotEmpty) {
-                  final currentUserId =
-                      FirebaseAuth.instance.currentUser?.uid ?? '';
-                  final hasUnreadMessages = messages.any(
-                        (msg) =>
-                    msg.senderId != currentUserId &&
-                        !(msg.readBy?.containsKey(currentUserId) ?? false),
-                  );
-                  if (hasUnreadMessages) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) _markAsRead();
-                    });
-                  }
-                }
+                      if (snapshot.hasData && messages.isNotEmpty) {
+                        final currentUserId =
+                            FirebaseAuth.instance.currentUser?.uid ?? '';
+                        final hasUnreadMessages = messages.any(
+                          (msg) =>
+                              msg.senderId != currentUserId &&
+                              !(msg.readBy?.containsKey(currentUserId) ?? false),
+                        );
+                        if (hasUnreadMessages) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _markAsRead();
+                          });
+                        }
+                      }
 
-                if (messages.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      "No messages yet. Start the conversation!",
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  );
-                }
+                      if (messages.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            "No messages yet. Start the conversation!",
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        );
+                      }
 
-                return ListView.builder(
-                  reverse: true,
-                  controller: _scrollController,
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    final currentUid =
-                        FirebaseAuth.instance.currentUser?.uid ?? '';
-                    final isMe = message.senderId == currentUid;
-                    final isSystem = message.type == "system";
-                    final isVideo = message.callType == "video";
-                    final isMissed = message.callStatus == "missed";
+                      return ListView.builder(
+                        reverse: true,
+                        controller: _scrollController,
+                        itemCount: messages.length,
+                        itemBuilder: (context, index) {
+                          final message = messages[index];
+                          final currentUid =
+                              FirebaseAuth.instance.currentUser?.uid ?? '';
+                          final isMe = message.senderId == currentUid;
+                          final isSystem = message.type == "system";
+                          final isVideo = message.callType == "video";
+                          final isMissed = message.callStatus == "missed";
 
-                    final showDateHeader =
-                    shouldShowDateHeader(messages, index);
+                          final showDateHeader = shouldShowDateHeader(
+                            messages,
+                            index,
+                          );
 
-                    return Column(
-                      children: [
-                        // FIX: Date header before the message
-                        // Messages are descending + ListView is reversed.
-                        if (showDateHeader)
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                              vertical: 16,
-                            ),
-                            child: Row(
-                              children: [
-                                const Expanded(
-                                  child: Divider(),
-                                ),
+                          return Column(
+                            children: [
+                              if (showDateHeader)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 6,
+                                  margin: const EdgeInsets.symmetric(vertical: 16),
+                                  child: Row(
+                                    children: [
+                                      const Expanded(child: Divider()),
+                                      ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                          maxWidth: (MediaQuery.sizeOf(context).width * 0.65)
+                                              .clamp(0.0, 240.0)
+                                              .toDouble(),
+                                        ),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 16,
+                                            vertical: 6,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.grey[200],
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: Text(
+                                            formatDateHeader(message.timestamp),
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const Expanded(child: Divider()),
+                                    ],
                                   ),
+                                ),
+
+                              if (isSystem)
+                                Container(
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 8,
+                                  ),
+                                  padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     color: Colors.grey[200],
-                                    borderRadius: BorderRadius.circular(20),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
-                                    formatDateHeader(message.timestamp),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey[600],
+                                    message.message,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                      color: Colors.grey,
                                     ),
                                   ),
+                                )
+                              else if (message.type == "call")
+                                CallHistory(
+                                  isMe: isMe,
+                                  widget: widget,
+                                  isMissed: isMissed,
+                                  isVideo: isVideo,
+                                  message: message,
+                                )
+                              else
+                                MessageAndImageDisplay(
+                                  isMe: isMe,
+                                  widget: widget,
+                                  message: message,
                                 ),
-                                const Expanded(
-                                  child: Divider(),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                        // Existing message display logic
-                        if (isSystem)
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
-                            ),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              message.message,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontStyle: FontStyle.italic,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          )
-                        else if (message.type == "call")
-                          CallHistory(
-                            isMe: isMe,
-                            widget: widget,
-                            isMissed: isMissed,
-                            isVideo: isVideo,
-                            message: message,
-                          )
-                        else
-                          MessageAndImageDisplay(
-                            isMe: isMe,
-                            widget: widget,
-                            message: message,
-                          ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-
-          // Message input bar
-          Container(
-            padding: const EdgeInsets.only(
-              top: 5,
-              right: 10,
-              left: 10,
-              bottom: 15,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              boxShadow: [
-                BoxShadow(
-                  blurRadius: 4,
-                  spreadRadius: 1,
-                  offset: const Offset(0, -1),
-                  color: Colors.grey.withAlpha(100),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                IconButton(
-                  onPressed:
-                  _isUploadingImage ? null : () => _showImageOption(),
-                  icon: Icon(
-                    Icons.image,
-                    size: 30,
-                    color: _isUploadingImage
-                        ? AppColors.muted
-                        : AppColors.primary,
+                            ],
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    focusNode: _textFieldFocusNode,
-                    decoration: InputDecoration(
-                      hintText: "Text a message...",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(25),
-                        borderSide: BorderSide.none,
-                      ),
-                      filled: true,
-                      fillColor: AppColors.primarySoft,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                    ),
-                    maxLength: null,
-                    onSubmitted: (value) => _sendMessage(),
-                    onChanged: _handleTextChange,
-                    onTap: _handleTextFieldFocus,
+
+                Container(
+                  padding: const EdgeInsets.only(
+                    top: 5,
+                    right: 10,
+                    left: 10,
+                    bottom: 15,
                   ),
-                ),
-                const SizedBox(width: 8),
-                FloatingActionButton(
-                  onPressed: _isUploadingImage ? null : _sendMessage,
-                  mini: true,
-                  elevation: 0,
-                  backgroundColor: AppColors.primary,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: _isUploadingImage
-                        ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    boxShadow: [
+                      BoxShadow(
+                        blurRadius: 4,
+                        spreadRadius: 1,
+                        offset: const Offset(0, -1),
+                        color: Colors.grey.withAlpha(100),
                       ),
-                    )
-                        : const Icon(
-                      Icons.send,
-                      color: Colors.white,
-                      size: 24,
-                    ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        onPressed: _isUploadingImage
+                            ? null
+                            : () => _showImageOption(),
+                        icon: Icon(
+                          Icons.image,
+                          size: 30,
+                          color: _isUploadingImage
+                              ? AppColors.muted
+                              : AppColors.primary,
+                        ),
+                      ),
+                      Expanded(
+                        child: TextField(
+                          controller: _messageController,
+                          focusNode: _textFieldFocusNode,
+                          decoration: InputDecoration(
+                            hintText: "Text a message...",
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25),
+                              borderSide: BorderSide.none,
+                            ),
+                            filled: true,
+                            fillColor: AppColors.primarySoft,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 10,
+                            ),
+                          ),
+                          maxLength: null,
+                          onSubmitted: (value) => _sendMessage(),
+                          onChanged: _handleTextChange,
+                          onTap: _handleTextFieldFocus,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FloatingActionButton(
+                        onPressed: _isUploadingImage ? null : _sendMessage,
+                        mini: true,
+                        elevation: 0,
+                        backgroundColor: AppColors.primary,
+                        child: Padding(
+                          padding: const EdgeInsets.all(4.0),
+                          child: _isUploadingImage
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.send, color: Colors.white, size: 24),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -466,32 +462,36 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   void _showImageOption() {
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      constraints: const BoxConstraints(maxWidth: 480),
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.camera_alt),
-              title: const Text("Take photo"),
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.camera);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.photo_library),
-              title: const Text("Choose from Gallery"),
-              onTap: () {
-                Navigator.pop(context);
-                _pickImage(ImageSource.gallery);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.cancel),
-              title: const Text("Cancel"),
-              onTap: () => Navigator.pop(context),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.camera_alt),
+                title: const Text("Take photo"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library),
+                title: const Text("Choose from Gallery"),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage(ImageSource.gallery);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.cancel),
+                title: const Text("Cancel"),
+                onTap: () => Navigator.pop(context),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -526,13 +526,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        constraints: const BoxConstraints(maxWidth: 480),
         contentPadding: const EdgeInsets.all(16),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                constraints: const BoxConstraints(maxHeight: 300),
+                constraints: BoxConstraints(
+                  maxHeight: (MediaQuery.sizeOf(context).height * 0.4)
+                      .clamp(80.0, 300.0)
+                      .toDouble(),
+                ),
                 child: Image.file(
                   imageFile,
                   fit: BoxFit.contain,

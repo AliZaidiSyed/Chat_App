@@ -31,12 +31,10 @@ class AdminControlsSection extends ConsumerWidget {
   }
 
   Future<void> _toggleEditPermission(WidgetRef ref, bool value) async {
-    await ref.read(groupChatServiceProvider).toggleGroupEditPermission(
-        groupId, value);
+    await ref
+        .read(groupChatServiceProvider)
+        .toggleGroupEditPermission(groupId, value);
 
-    //add invalidations
     ref.invalidate(groupStreamProvider(groupId));
-
-
   }
 }

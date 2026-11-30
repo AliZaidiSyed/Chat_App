@@ -4,7 +4,6 @@ import 'package:chat_app/features/groups/providers/group_chat_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 class ImagePreviewDialog extends ConsumerStatefulWidget {
   final File imageFile;
   final String groupId;
@@ -33,6 +32,7 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
     final isUploading = ref.watch(isUploadingProvider(widget.groupId));
 
     return AlertDialog(
+      constraints: const BoxConstraints(maxWidth: 480),
       title: const Text("Send Image?"),
       content: SingleChildScrollView(
         child: Column(
@@ -40,7 +40,13 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.file(widget.imageFile, height: 250, fit: BoxFit.cover),
+              child: Image.file(
+                widget.imageFile,
+                height: (MediaQuery.sizeOf(context).height * 0.4)
+                    .clamp(80.0, 250.0)
+                    .toDouble(),
+                fit: BoxFit.contain,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -48,7 +54,10 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
               decoration: const InputDecoration(
                 hintText: "Add a caption...",
                 border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
               ),
               maxLines: 3,
               minLines: 1,
@@ -58,21 +67,19 @@ class _ImagePreviewDialogState extends ConsumerState<ImagePreviewDialog> {
       ),
       actions: [
         TextButton(
-
           onPressed: isUploading ? null : () => Navigator.pop(context, null),
           child: const Text("Cancel"),
         ),
         TextButton(
-
           onPressed: isUploading
               ? null
               : () => Navigator.pop(context, _captionController.text.trim()),
           child: isUploading
               ? const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          )
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Text("Send"),
         ),
       ],

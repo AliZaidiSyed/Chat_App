@@ -1,4 +1,3 @@
-
 import 'package:chat_app/features/groups/models/group_message_model.dart';
 import 'package:intl/intl.dart';
 
@@ -13,7 +12,6 @@ String getDateLabel(DateTime dateTime) {
   } else if (messageDate == yesterday) {
     return 'Yesterday';
   } else if (messageDate.isAfter(today.subtract(const Duration(days: 7)))) {
-    // Within last 7 days - show day name
     final dayNames = [
       'Monday',
       'Tuesday',
@@ -25,16 +23,14 @@ String getDateLabel(DateTime dateTime) {
     ];
     return dayNames[dateTime.weekday - 1];
   } else {
-    // Older than 7 days - show full date
     return DateFormat('MMMM d').format(dateTime); // e.g., "December 12"
   }
 }
 
-// Helper to check if we should show date separator
 bool shouldShowDateSeparator(
-    int currentIndex,
-    List<GroupMessageModel> messages,
-    ) {
+  int currentIndex,
+  List<GroupMessageModel> messages,
+) {
   if (currentIndex == messages.length - 1) {
     return true; // Always show for last message
   }

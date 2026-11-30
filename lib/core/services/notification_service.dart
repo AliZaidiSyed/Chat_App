@@ -12,11 +12,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
   print('Handling background message: ${message.messageId}');
-  // Background messages are automatically shown by FCM
 }
 
 class NotificationService {
-
   static final NotificationService _instance = NotificationService._internal();
 
   factory NotificationService() => _instance;
@@ -24,7 +22,7 @@ class NotificationService {
   NotificationService._internal();
 
   final FlutterLocalNotificationsPlugin _localNotifications =
-  FlutterLocalNotificationsPlugin();
+      FlutterLocalNotificationsPlugin();
 
   final AndroidNotificationChannel _channel = const AndroidNotificationChannel(
     'chat_messages_channel',
@@ -34,9 +32,7 @@ class NotificationService {
     playSound: true,
   );
 
-  // initialization method
   Future<void> initialize() async {
-    // Initialize local notifications
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
@@ -53,40 +49,30 @@ class NotificationService {
     );
 
     await _localNotifications.initialize(
-     settings: initSettings,
-     onDidReceiveNotificationResponse: _onNotificationTapped,
+      settings: initSettings,
+      onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
-    // Create Android notification channel
     await _localNotifications
         .resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(
-      _channel,
-    );
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_channel);
 
-    // Set background message handler
     FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-    // Handle foreground messages
     FirebaseMessaging.onMessage.listen(_handleForegroundMessage);
 
-    // Handle notification taps when app is in background
     FirebaseMessaging.onMessageOpenedApp.listen(_handleMessageOpenedApp);
 
-    // Check if app was opened from a terminated state notification
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
       _handleMessageOpenedApp(initialMessage);
     }
   }
 
-
-  // Handle when notification is tapped
   void _onNotificationTapped(NotificationResponse response) {
     print('Notification tapped with payload: ${response.payload}');
-    // You can navigate to chat screen here using the payload (chatId)
-    // We'll handle this in main.dart using a StreamController
   }
 
   Future<void> _handleForegroundMessage(RemoteMessage message) async {
@@ -104,7 +90,6 @@ class NotificationService {
             channelDescription: _channel.description,
             importance: Importance.high,
             priority: Priority.high,
-            // icon: android?.smallIcon ?? '@mipmap/ic_launcher',
             icon: 'ic_notification',
           ),
           iOS: const DarwinNotificationDetails(
@@ -118,16 +103,13 @@ class NotificationService {
     }
   }
 
-  // Handle when app is opened from background notification
   void _handleMessageOpenedApp(RemoteMessage message) {
     print('Message opened app: ${message.data}');
   }
 
   Future<String?> getToken() async {
     try {
-
       if (Platform.isIOS) {
-
         String? apnsToken;
         try {
           apnsToken = await FirebaseMessaging.instance.getAPNSToken().timeout(
@@ -139,14 +121,12 @@ class NotificationService {
           );
         } catch (e) {
           print('Error getting APNs token: $e');
-
         }
 
         if (apnsToken == null) {
           print('APNs token not available yet, getting FCM token anyway');
         }
       }
-
 
       final token = await FirebaseMessaging.instance.getToken();
       print('FCM Token: $token');
@@ -156,7 +136,6 @@ class NotificationService {
       return null;
     }
   }
-
 
   void initTokenListener() {
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
@@ -172,7 +151,6 @@ class NotificationService {
     });
   }
 
-
   Future<void> requestPermission() async {
     final messaging = FirebaseMessaging.instance;
     await messaging.requestPermission(
@@ -183,12 +161,11 @@ class NotificationService {
     );
   }
 
-
   Future<void> updateUserToken(String uid) async {
     final token = await getToken();
     if (token == null) {
       print('FCM token null, retrying later');
-     retryTokenUpdate(uid);
+      retryTokenUpdate(uid);
       return;
     }
 

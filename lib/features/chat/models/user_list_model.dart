@@ -5,7 +5,6 @@ class UserListTileState {
   final bool isRequestSender;
   final String? pendingRequestId;
 
-
   const UserListTileState({
     this.isLoading = false,
     this.requestStatus,
@@ -22,12 +21,11 @@ class UserListTileState {
     String? pendingRequestId,
   }) {
     return UserListTileState(
-      isLoading: isLoading?? this.isLoading,
-      requestStatus: requestStatus?? this.requestStatus,
-      areFriends: areFriends??this.areFriends,
-      isRequestSender: isRequestSender?? this.isRequestSender,
-      pendingRequestId: pendingRequestId?? this.pendingRequestId,
-
+      isLoading: isLoading ?? this.isLoading,
+      requestStatus: requestStatus ?? this.requestStatus,
+      areFriends: areFriends ?? this.areFriends,
+      isRequestSender: isRequestSender ?? this.isRequestSender,
+      pendingRequestId: pendingRequestId ?? this.pendingRequestId,
     );
   }
 }

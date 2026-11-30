@@ -8,15 +8,12 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
-// Auth State to keep user logged in until he logouts
 final authStateProvider = StreamProvider<User?>((ref) {
   return FirebaseAuth.instance.authStateChanges();
 });
 
-//------Chat Service------------------////
 final chatServiceProvider = Provider<ChatService>((ref) => ChatService());
 
-//----------------USER---------------
 class UserNotifier extends StateNotifier<AsyncValue<List<UserModel>>> {
   final ChatService _chatService;
   StreamSubscription<List<UserModel>>? _subscription;
@@ -28,9 +25,9 @@ class UserNotifier extends StateNotifier<AsyncValue<List<UserModel>>> {
   void _init() {
     _subscription?.cancel();
     _subscription = _chatService.getAllUsers().listen(
-          (users) => state = AsyncValue.data(users),
+      (users) => state = AsyncValue.data(users),
       onError: (error, stackTrace) =>
-      state = AsyncValue.error(error, stackTrace),
+          state = AsyncValue.error(error, stackTrace),
     );
   }
 
@@ -44,12 +41,11 @@ class UserNotifier extends StateNotifier<AsyncValue<List<UserModel>>> {
 }
 
 final usersProvider =
-StateNotifierProvider<UserNotifier, AsyncValue<List<UserModel>>>((ref) {
-  final service = ref.watch(chatServiceProvider);
-  return UserNotifier(service);
-});
+    StateNotifierProvider<UserNotifier, AsyncValue<List<UserModel>>>((ref) {
+      final service = ref.watch(chatServiceProvider);
+      return UserNotifier(service);
+    });
 
-//-------------Request---------------
 class RequestNotifier
     extends StateNotifier<AsyncValue<List<MessageRequestModel>>> {
   final ChatService _chatService;
@@ -62,9 +58,9 @@ class RequestNotifier
   void _init() {
     _subscription?.cancel();
     _subscription = _chatService.getPendingRequest().listen(
-          (requests) => state = AsyncValue.data(requests),
+      (requests) => state = AsyncValue.data(requests),
       onError: (error, stackTrace) =>
-      state = AsyncValue.error(error, stackTrace),
+          state = AsyncValue.error(error, stackTrace),
     );
   }
 
@@ -87,14 +83,14 @@ class RequestNotifier
   }
 }
 
-final requestProvider = StateNotifierProvider<
-    RequestNotifier,
-    AsyncValue<List<MessageRequestModel>>>((ref) {
-  final service = ref.watch(chatServiceProvider);
-  return RequestNotifier(service);
-});
-
-//--------------Auto refresh of auth changes------------
+final requestProvider =
+    StateNotifierProvider<
+      RequestNotifier,
+      AsyncValue<List<MessageRequestModel>>
+    >((ref) {
+      final service = ref.watch(chatServiceProvider);
+      return RequestNotifier(service);
+    });
 
 final autoRefreshProvider = Provider<void>((ref) {
   ref.listen<AsyncValue<User?>>(authStateProvider, (prev, next) {
@@ -109,7 +105,6 @@ final autoRefreshProvider = Provider<void>((ref) {
   });
 });
 
-//----------------CHATS-------------------
 class ChatNotifier extends StateNotifier<AsyncValue<List<ChatModel>>> {
   final ChatService _chatService;
   StreamSubscription<List<ChatModel>>? _subscription;
@@ -121,9 +116,9 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<ChatModel>>> {
   void _init() {
     _subscription?.cancel();
     _subscription = _chatService.getUserChats().listen(
-          (chats) => state = AsyncValue.data(chats),
+      (chats) => state = AsyncValue.data(chats),
       onError: (error, stackTrace) =>
-      state = AsyncValue.error(error, stackTrace),
+          state = AsyncValue.error(error, stackTrace),
     );
   }
 
@@ -137,12 +132,10 @@ class ChatNotifier extends StateNotifier<AsyncValue<List<ChatModel>>> {
 }
 
 final chatsProvider =
-StateNotifierProvider<ChatNotifier, AsyncValue<List<ChatModel>>>((ref) {
-  final service = ref.watch(chatServiceProvider);
-  return ChatNotifier(service);
-});
-
-//----------------SEARCH-------------------
+    StateNotifierProvider<ChatNotifier, AsyncValue<List<ChatModel>>>((ref) {
+      final service = ref.watch(chatServiceProvider);
+      return ChatNotifier(service);
+    });
 
 final searchQueryProvider = StateProvider<String>((ref) => "");
 
@@ -156,9 +149,9 @@ final filteredUsersProvider = Provider<AsyncValue<List<UserModel>>>((ref) {
         list
             .where(
               (u) =>
-          u.name.toLowerCase().contains(query.toLowerCase()) ||
-              u.email.toLowerCase().contains(query.toLowerCase()),
-        )
+                  u.name.toLowerCase().contains(query.toLowerCase()) ||
+                  u.email.toLowerCase().contains(query.toLowerCase()),
+            )
             .toList(),
       );
     },
@@ -166,8 +159,6 @@ final filteredUsersProvider = Provider<AsyncValue<List<UserModel>>>((ref) {
     loading: () => const AsyncValue.loading(),
   );
 });
-
-// ----------------- Typing Indicator -----------------
 
 class TypingNotifier extends StateNotifier<Map<String, bool>> {
   final ChatService _chatService;
@@ -180,10 +171,12 @@ class TypingNotifier extends StateNotifier<Map<String, bool>> {
 
   void _listenToTypingStatus() {
     _subscription?.cancel();
-    _subscription = _chatService.getTypingStatus(chatId).listen(
+    _subscription = _chatService
+        .getTypingStatus(chatId)
+        .listen(
           (typingData) => state = Map<String, bool>.from(typingData),
-      onError: (error) => state = {},
-    );
+          onError: (error) => state = {},
+        );
   }
 
   Future<void> setTyping(bool isTyping) async {
@@ -198,10 +191,10 @@ class TypingNotifier extends StateNotifier<Map<String, bool>> {
 }
 
 final typingProvider =
-StateNotifierProvider.family<TypingNotifier, Map<String, bool>, String>((
-    ref,
-    chatId,
+    StateNotifierProvider.family<TypingNotifier, Map<String, bool>, String>((
+      ref,
+      chatId,
     ) {
-  final service = ref.watch(chatServiceProvider);
-  return TypingNotifier(service, chatId);
-});
+      final service = ref.watch(chatServiceProvider);
+      return TypingNotifier(service, chatId);
+    });

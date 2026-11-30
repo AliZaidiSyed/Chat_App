@@ -17,7 +17,6 @@ class ChatService {
 
   String get currentUserId => _auth.currentUser?.uid ?? "";
 
-  // USERS
   Stream<List<UserModel>> getAllUsers() {
     if (currentUserId.isEmpty) return Stream.value([]);
 
@@ -33,7 +32,6 @@ class ChatService {
         );
   }
 
-  // Online Status
   Future<void> updateUserOnlineStatus(bool isOnline) async {
     if (currentUserId.isEmpty) return;
     try {
@@ -46,7 +44,6 @@ class ChatService {
     }
   }
 
-  // Are user friends
   Future<bool> areUserFriends(String userID1, String userID2) async {
     final chatId = generateChatId(userID1, userID2);
     final friendship = await _firestore
@@ -56,7 +53,6 @@ class ChatService {
     return friendship.exists;
   }
 
-  // Unfriend user
   Future<String> unfriendUser(String chatId, String friendId) async {
     try {
       final batch = _firestore.batch();
@@ -78,7 +74,6 @@ class ChatService {
     }
   }
 
-  // Send message request
   Future<String> sendMessageRequest({
     required String receiverId,
     required String receiverName,
@@ -147,7 +142,6 @@ class ChatService {
         );
   }
 
-  // Accept message request
   Future<String> acceptMessageRequest(String requestId, String senderId) async {
     try {
       final batch = _firestore.batch();
@@ -186,7 +180,6 @@ class ChatService {
     }
   }
 
-  // Reject message request
   Future<String> rejectMessageRequest(
     String requestId, {
     bool deleteRequest = true,
@@ -205,7 +198,6 @@ class ChatService {
     }
   }
 
-  // ------------CHATS-----------
   final Map<String, List<ChatModel>> _chatsCache = {};
 
   Stream<List<ChatModel>> getUserChats() {
@@ -249,7 +241,6 @@ class ChatService {
     });
   }
 
-  // ---------send chat messages
   Future<String> sendMessage({
     required String chatId,
     required String message,
@@ -310,8 +301,6 @@ class ChatService {
     }
   }
 
-  // ------------UPLOAD IMAGES---------------------//
-
   Future<String> uploadImage(File imageFile, String chatId) async {
     try {
       final fileName =
@@ -333,7 +322,6 @@ class ChatService {
     }
   }
 
-  // send image message
   Future<String> sendImageMessage({
     required String chatId,
     required String imageUrl,
@@ -411,7 +399,6 @@ class ChatService {
     );
   }
 
-  // --------CALL HISTORY------------
   Future<String> addCallHistory({
     required String chatId,
     required bool isVideoCall,
@@ -449,8 +436,6 @@ class ChatService {
     }
   }
 
-  // ---------------MARK MESSAGES AS READ(MESSAGE STATUS)-----------------//
-
   Future<void> markMessagesAsRead(String chatId) async {
     final currentUser = _auth.currentUser;
     if (currentUser == null || chatId.trim().isEmpty) return;
@@ -482,8 +467,6 @@ class ChatService {
       print("Error marking messages as read:$e");
     }
   }
-
-  //----------------TYPING INDICATOR---------------//
 
   Stream<Map<String, bool>> getTypingStatus(String chatId) {
     return _firestore.collection("chats").doc(chatId).snapshots().map((doc) {
@@ -527,17 +510,13 @@ class ChatService {
             await _firestore.collection("chats").doc(chatId).update({
               "typing.$currentUserId": false,
             });
-          } catch (e) {
-            // ignore error for cleanup
-          }
+          } catch (e) {}
         });
       }
     } catch (e) {
       print("Error updating typing status: $e");
     }
   }
-
-  // ------------ SEND NOTIFICATION MESSAGE ------------
 
   Future<void> _sendMessageNotification({
     required String chatId,
@@ -548,7 +527,6 @@ class ChatService {
       final currentUser = _auth.currentUser;
       final notificationId = _firestore.collection('users').doc().id;
 
-      // Create notification document that triggers Cloud Function
       await _firestore
           .collection('users')
           .doc(otherUserId)
@@ -574,7 +552,6 @@ class ChatService {
     }
   }
 
-  //------SEND MESSAGE REQUEST NOTIFICATION------------//
   Future<void> _sendFriendRequestNotification({
     required String receiverId,
     required String senderName,
@@ -583,7 +560,6 @@ class ChatService {
     try {
       final notificationId = _firestore.collection('users').doc().id;
 
-      // Create notification document that triggers Cloud Function
       await _firestore
           .collection('users')
           .doc(receiverId)
@@ -609,7 +585,6 @@ class ChatService {
       print('Friend request notification sent to $receiverId');
     } catch (e) {
       print('Error sending friend request notification: $e');
-      // Don't throw - allow friend request to succeed even if notification fails
     }
   }
 }

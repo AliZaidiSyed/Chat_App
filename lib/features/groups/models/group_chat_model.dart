@@ -64,6 +64,5 @@ class GroupModel {
   bool isAdmin(String userId) => admins.contains(userId);
   bool isMember(String userId) => members.contains(userId);
 
-  //add helper method  to get unread count for a user
-int getUnreadCount(String userId)=> unreadCount[userId]??0;
+  int getUnreadCount(String userId) => unreadCount[userId] ?? 0;
 }

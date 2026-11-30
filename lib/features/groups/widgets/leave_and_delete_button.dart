@@ -76,11 +76,11 @@ class LeaveAndDeleteButton extends ConsumerWidget {
     ref.read(groupUpdateLoadingProvider(groupId).notifier).state = true;
 
     try {
-      final result = await ref.read(groupChatServiceProvider).leaveGroup(groupId);
+      final result = await ref
+          .read(groupChatServiceProvider)
+          .leaveGroup(groupId);
 
       if (result == 'success' && context.mounted) {
-        //ref.invalidate(groupProvider);
-
         Navigator.popUntil(context, (route) => route.isFirst);
 
         showAppSnackbar(
@@ -103,10 +103,10 @@ class LeaveAndDeleteButton extends ConsumerWidget {
   }
 
   Future<void> _deleteGroup(
-      BuildContext context,
-      WidgetRef ref,
-      GroupModel group,
-      ) async {
+    BuildContext context,
+    WidgetRef ref,
+    GroupModel group,
+  ) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -156,13 +156,15 @@ class LeaveAndDeleteButton extends ConsumerWidget {
 
     ref.read(groupUpdateLoadingProvider(groupId).notifier).state = true;
     try {
-      await ref.read(groupChatServiceProvider).setGroupTypingStatus(groupId, false);
+      await ref
+          .read(groupChatServiceProvider)
+          .setGroupTypingStatus(groupId, false);
 
-      final result = await ref.read(groupChatServiceProvider).deleteGroup(groupId);
+      final result = await ref
+          .read(groupChatServiceProvider)
+          .deleteGroup(groupId);
 
       if (result == 'success' && context.mounted) {
-        //ref.invalidate(groupProvider);
-
         Navigator.popUntil(context, (route) => route.isFirst);
 
         showAppSnackbar(

@@ -52,35 +52,33 @@ class MemberListSection extends ConsumerWidget {
                   subtitle: Text(isMemberAdmin ? 'Admin' : 'Member'),
                   trailing: (isAdmin && !isCurrentUser)
                       ? PopupMenuButton<String>(
-                    onSelected: (value) => _handleMemberAction(
-                      context,
-                      ref,
-                      value.toString(),
-                      memberId,
-                      user.name,
-                    ),
-                    itemBuilder: (context) => [
-                      if (!isMemberAdmin)
-                        const PopupMenuItem(
-                          value: "make_admin",
-                          child: Text("Make Admin"),
-                        ),
-                      if (isMemberAdmin && group.admins.length > 1)
-                        const PopupMenuItem(
-                          value: 'remove_admin',
-                          child: Text("Remove Admin"),
-                        ),
-                      const PopupMenuItem(
-                        value: "remove",
-                        child: Text(
-                          "Remove from Group",
-                          style: TextStyle(color: Colors.red),
-                        ),
-                      ),
-
-                    ],
-
-                  )
+                          onSelected: (value) => _handleMemberAction(
+                            context,
+                            ref,
+                            value.toString(),
+                            memberId,
+                            user.name,
+                          ),
+                          itemBuilder: (context) => [
+                            if (!isMemberAdmin)
+                              const PopupMenuItem(
+                                value: "make_admin",
+                                child: Text("Make Admin"),
+                              ),
+                            if (isMemberAdmin && group.admins.length > 1)
+                              const PopupMenuItem(
+                                value: 'remove_admin',
+                                child: Text("Remove Admin"),
+                              ),
+                            const PopupMenuItem(
+                              value: "remove",
+                              child: Text(
+                                "Remove from Group",
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ),
+                          ],
+                        )
                       : null,
                 ),
                 Positioned(
@@ -94,8 +92,9 @@ class MemberListSection extends ConsumerWidget {
                       return statusAsync.when(
                         data: (isOnline) => CircleAvatar(
                           radius: 5,
-                          backgroundColor:
-                          isOnline ? Colors.green : Colors.grey,
+                          backgroundColor: isOnline
+                              ? Colors.green
+                              : Colors.grey,
                         ),
                         loading: () => const CircleAvatar(
                           radius: 5,
@@ -123,13 +122,12 @@ class MemberListSection extends ConsumerWidget {
   }
 
   Future<void> _handleMemberAction(
-      BuildContext context,
-      WidgetRef ref,
-      String actions,
-      String memberId,
-      String userName,
-
-      ) async {
+    BuildContext context,
+    WidgetRef ref,
+    String actions,
+    String memberId,
+    String userName,
+  ) async {
     final chatService = ref.read(groupChatServiceProvider);
 
     if (actions == "make_admin") {

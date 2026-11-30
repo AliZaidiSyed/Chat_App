@@ -21,11 +21,13 @@ ZegoSendCallInvitationButton actionButton(
       if (code.isEmpty) {
         debugPrint('ZEGOCLOUD invitation sent to: $receiverId');
         try {
-          await ref.read(chatServiceProvider).addCallHistory(
-            chatId: chatId,
-            isVideoCall: isVideo,
-            callStatus: '_',
-          );
+          await ref
+              .read(chatServiceProvider)
+              .addCallHistory(
+                chatId: chatId,
+                isVideoCall: isVideo,
+                callStatus: '_',
+              );
         } catch (error) {
           debugPrint('Failed to save call history: $error');
         }

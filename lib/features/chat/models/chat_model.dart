@@ -21,17 +21,14 @@ class ChatModel {
     return ChatModel(
       chatId: map['chatId'] ?? "",
 
-
       participants: List<String>.from(map['participants'] ?? []),
 
       lastMessage: map['lastMessage'] ?? "",
       lastSenderId: map['lastSenderId'] ?? "",
 
-
       lastMessageTime: map['lastMessageTime'] != null
           ? (map['lastMessageTime'] as Timestamp).toDate()
           : DateTime.now(),
-
 
       unreadCount: Map<String, int>.from(map['unreadCount'] ?? {}),
     );

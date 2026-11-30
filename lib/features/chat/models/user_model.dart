@@ -15,7 +15,7 @@ class UserModel {
     this.lastSeen,
   });
 
-  factory UserModel.fromMap(Map<String, dynamic> map){
+  factory UserModel.fromMap(Map<String, dynamic> map) {
     return UserModel(
       uid: map['uid'] ?? "",
       name: map["name"] ?? "",
@@ -25,7 +25,6 @@ class UserModel {
       lastSeen: map["lastSeen"]?.toDate(),
     );
   }
-
 
   Map<String, dynamic> toMap() {
     return {

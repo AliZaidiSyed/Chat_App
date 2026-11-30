@@ -8,14 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 class UserListNotifier extends StateNotifier<UserListTileState> {
-
   final Ref ref;
   final UserModel user;
 
-  UserListNotifier(this.ref, this.user) :super(UserListTileState()) {
+  UserListNotifier(this.ref, this.user) : super(UserListTileState()) {
     _checkRelationship();
   }
-// Check the status
   Future<void> _checkRelationship() async {
     final chatService = ref.read(chatServiceProvider);
 
@@ -23,10 +21,7 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
 
     if (currentUserId == null) return;
 
-    final friends = await chatService.areUserFriends(
-      currentUserId,
-      user.uid,
-    );
+    final friends = await chatService.areUserFriends(currentUserId, user.uid);
 
     if (friends) {
       state = state.copyWith(
@@ -55,7 +50,6 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
     bool isSender = false;
     String? requestId;
 
-    // Check sent request
     if (senderRequestDoc.exists) {
       final sentStatus = senderRequestDoc.data()?['status'];
 
@@ -66,7 +60,6 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
       }
     }
 
-    // Check received request
     if (receiverRequestDoc.exists && finalStatus == null) {
       final receivedStatus = receiverRequestDoc.data()?['status'];
 
@@ -77,7 +70,6 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
       }
     }
 
-    // Update state outside both if blocks
     state = state.copyWith(
       areFriends: false,
       requestStatus: finalStatus,
@@ -86,14 +78,8 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
     );
   } // _checkRelationship ends here
 
-
-// Send request — separate method
   Future<String> sendRequest() async {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
-
-    //if (currentUserId == null) {
-      //return 'User not logged in';
-   // }
 
     state = state.copyWith(isLoading: true);
 
@@ -119,36 +105,33 @@ class UserListNotifier extends StateNotifier<UserListTileState> {
     return result;
   }
 
-Future<String> acceptRequest() async{
-    if(state.pendingRequestId==null) return "no-result";
-    final chatService=ref.read(chatServiceProvider);
-    final result=await chatService.acceptMessageRequest(
-        state.pendingRequestId!,
+  Future<String> acceptRequest() async {
+    if (state.pendingRequestId == null) return "no-result";
+    final chatService = ref.read(chatServiceProvider);
+    final result = await chatService.acceptMessageRequest(
+      state.pendingRequestId!,
       user.uid,
     );
-    if(result=="success"){
-      state=state.copyWith(
+    if (result == "success") {
+      state = state.copyWith(
         isLoading: false,
         areFriends: true,
         requestStatus: null,
         isRequestSender: false,
         pendingRequestId: null,
       );
-      //refresh providers
       ref.invalidate(requestProvider);
-       ref.invalidate(chatsProvider);
-    }else{
-      state=state.copyWith(isLoading: false);
+      ref.invalidate(chatsProvider);
+    } else {
+      state = state.copyWith(isLoading: false);
     }
     return result;
+  }
 }
 
-
-}
-
-final userListProvider=
+final userListProvider =
     StateNotifierProvider.family<
-UserListNotifier,
-    UserListTileState,
-    UserModel
-    >((ref,user)=> UserListNotifier(ref,user));
+      UserListNotifier,
+      UserListTileState,
+      UserModel
+    >((ref, user) => UserListNotifier(ref, user));

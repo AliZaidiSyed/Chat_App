@@ -38,21 +38,27 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
   }
 
   Future<void> _markMessagesAsRead() async {
-    await ref.read(groupChatServiceProvider).markGroupMessagesAsRead(widget.group.groupId);
+    await ref
+        .read(groupChatServiceProvider)
+        .markGroupMessagesAsRead(widget.group.groupId);
   }
 
   void _onTextChange(String text) {
     if (!mounted) return;
     if (text.isNotEmpty && !_isTyping) {
       _isTyping = true;
-      ref.read(groupTypingProvider(widget.group.groupId).notifier).setTyping(true);
+      ref
+          .read(groupTypingProvider(widget.group.groupId).notifier)
+          .setTyping(true);
     }
     _typingTimer?.cancel();
     _typingTimer = Timer(const Duration(seconds: 2), () {
       if (!mounted) return;
       if (_isTyping) {
         _isTyping = false;
-        ref.read(groupTypingProvider(widget.group.groupId).notifier).setTyping(false);
+        ref
+            .read(groupTypingProvider(widget.group.groupId).notifier)
+            .setTyping(false);
       }
     });
   }
@@ -62,12 +68,13 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
     if (text.isEmpty) return;
     _messageController.clear();
     _isTyping = false;
-    ref.read(groupTypingProvider(widget.group.groupId).notifier).setTyping(false);
+    ref
+        .read(groupTypingProvider(widget.group.groupId).notifier)
+        .setTyping(false);
 
-    final result = await ref.read(groupChatServiceProvider).sendGroupMessage(
-      groupId: widget.group.groupId,
-      message: text,
-    );
+    final result = await ref
+        .read(groupChatServiceProvider)
+        .sendGroupMessage(groupId: widget.group.groupId, message: text);
     if (result != 'success' && mounted) {
       showAppSnackbar(
         context: context,
@@ -119,11 +126,13 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
       if (!mounted) return;
       if (imageUrl.isNotEmpty) {
         await Future.delayed(const Duration(milliseconds: 500));
-        await ref.read(groupChatServiceProvider).sendGroupImageMessage(
-          groupId: widget.group.groupId,
-          imageUrl: imageUrl,
-          caption: caption,
-        );
+        await ref
+            .read(groupChatServiceProvider)
+            .sendGroupImageMessage(
+              groupId: widget.group.groupId,
+              imageUrl: imageUrl,
+              caption: caption,
+            );
         if (!mounted) return;
         showAppSnackbar(
           context: context,
@@ -147,7 +156,8 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
       }
     } finally {
       if (mounted) {
-        ref.read(isUploadingProvider(widget.group.groupId).notifier).state = false;
+        ref.read(isUploadingProvider(widget.group.groupId).notifier).state =
+            false;
       }
     }
   }
@@ -167,12 +177,15 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
   Widget build(BuildContext context) {
     final currentUserId = FirebaseAuth.instance.currentUser?.uid;
     final isMember = widget.group.members.contains(currentUserId);
-    final typingUsers = ref.watch(groupTypingUsersProvider(widget.group.groupId));
+    final typingUsers = ref.watch(
+      groupTypingUsersProvider(widget.group.groupId),
+    );
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
+        titleSpacing: 8,
         actions: [
           GroupAudioVideoCallButton(group: widget.group, isVideoCall: false),
           GroupAudioVideoCallButton(group: widget.group, isVideoCall: true),
@@ -183,85 +196,109 @@ class _GroupChatScreenState extends ConsumerState<GroupChatScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => GroupInfoScreen(groupId: widget.group.groupId),
+                builder: (context) =>
+                    GroupInfoScreen(groupId: widget.group.groupId),
               ),
             );
           },
-          child: Row(
-            children: [
-              CircleAvatar(
-                backgroundImage: widget.group.groupPhotoURL != null
-                    ? NetworkImage(widget.group.groupPhotoURL!)
-                    : null,
-                child: widget.group.groupPhotoURL == null ? const Icon(Icons.group) : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.group.groupName,
-                      style: const TextStyle(fontSize: 16),
-                    ),
-                    typingUsers.isNotEmpty
-                        ? const Row(
-                      children: [
-                        Text(
-                          "Typing",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.green,
-                          ),
-                        ),
-                        ThreeDots(),
-                      ],
-                    )
-                        : GroupMemberCount(
-                      groupId: widget.group.groupId,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                if (constraints.maxWidth >= 112) ...[
+                  CircleAvatar(
+                    backgroundImage: widget.group.groupPhotoURL != null
+                        ? NetworkImage(widget.group.groupPhotoURL!)
+                        : null,
+                    child: widget.group.groupPhotoURL == null
+                        ? const Icon(Icons.group)
+                        : null,
+                  ),
+                  const SizedBox(width: 12),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        widget.group.groupName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16),
                       ),
-                      suffix: "members",
-                    ),
-                  ],
+                      typingUsers.isNotEmpty
+                          ? const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    "Typing",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.green,
+                                    ),
+                                  ),
+                                  ThreeDots(),
+                                ],
+                              ),
+                            )
+                          : GroupMemberCount(
+                              groupId: widget.group.groupId,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                              suffix: "members",
+                            ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ChatMessageList(
-              groupId: widget.group.groupId,
-              scrollController: _scrollController,
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: 800,
+            child: Column(
+              children: [
+                Expanded(
+                  child: ChatMessageList(
+                    groupId: widget.group.groupId,
+                    scrollController: _scrollController,
+                  ),
+                ),
+                isMember
+                    ? ChatInputBar(
+                        groupId: widget.group.groupId,
+                        messageController: _messageController,
+                        onTextChange: _onTextChange,
+                        onSendMessage: _sendMessage,
+                        onSendImage: _sendImage,
+                      )
+                    : Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 16,
+                        ),
+                        color: Colors.grey[200],
+                        child: const Text(
+                          "You can't send messages to this group because you're no longer a participant.",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.black54, fontSize: 13),
+                        ),
+                      ),
+              ],
             ),
           ),
-          isMember
-              ? ChatInputBar(
-            groupId: widget.group.groupId,
-            messageController: _messageController,
-            onTextChange: _onTextChange,
-            onSendMessage: _sendMessage,
-            onSendImage: _sendImage,
-          )
-              : Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-            color: Colors.grey[200],
-            child: const Text(
-              "You can't send messages to this group because you're no longer a participant.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.black54,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

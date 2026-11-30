@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -19,15 +18,11 @@ class FirebaseServices {
 
   Future<String> signInWithGoogle() async {
     try {
-      // Initialize Google Sign-In
       await _initializeGoogleSignIn();
 
-      // Select Google account
-      final GoogleSignInAccount googleUser =
-      await _googleSignIn.authenticate();
+      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
 
-      final GoogleSignInAuthentication googleAuth =
-          googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
 
       final String? idToken = googleAuth.idToken;
 
@@ -35,15 +30,11 @@ class FirebaseServices {
         return "Google authentication failed";
       }
 
-      // Create Firebase credential
-      final OAuthCredential credential =
-      GoogleAuthProvider.credential(
+      final OAuthCredential credential = GoogleAuthProvider.credential(
         idToken: idToken,
       );
 
-      // Sign in to Firebase
-      final UserCredential cred =
-      await _auth.signInWithCredential(credential);
+      final UserCredential cred = await _auth.signInWithCredential(credential);
 
       final User? user = cred.user;
 
@@ -51,22 +42,15 @@ class FirebaseServices {
         return "Google sign in failed";
       }
 
-      debugPrint(
-        "Google Sign-In successful: ${user.uid}",
-      );
-
+      debugPrint("Google Sign-In successful: ${user.uid}");
 
       try {
-        final userRef =
-        _firestore.collection("users").doc(user.uid);
+        final userRef = _firestore.collection("users").doc(user.uid);
 
         final userDoc = await userRef.get();
 
-        // Get FCM token
-        final token =
-        await NotificationService().getToken();
+        final token = await NotificationService().getToken();
 
-        // Save or update user information
         await userRef.set({
           "uid": user.uid,
           "name": user.displayName ?? "",
@@ -76,40 +60,28 @@ class FirebaseServices {
           "provider": "google",
           "lastSeen": FieldValue.serverTimestamp(),
           "token": token,
-          if (!userDoc.exists)
-            "createdAt": FieldValue.serverTimestamp(),
+          if (!userDoc.exists) "createdAt": FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
 
-        // Update FCM token
-        await NotificationService()
-            .updateUserToken(user.uid);
+        await NotificationService().updateUserToken(user.uid);
 
-        debugPrint(
-          "Google user data updated successfully",
-        );
+        debugPrint("Google user data updated successfully");
       } catch (e, stackTrace) {
-        debugPrint(
-          "Post-login account setup failed: $e",
-        );
+        debugPrint("Post-login account setup failed: $e");
 
-        debugPrintStack(
-          stackTrace: stackTrace,
-        );
+        debugPrintStack(stackTrace: stackTrace);
       }
 
       return "success";
     } on GoogleSignInException catch (e) {
-      if (e.code ==
-          GoogleSignInExceptionCode.canceled) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
         return "Google sign in cancelled";
       }
 
       debugPrint("Google Sign-In exception: $e");
       return e.toString();
     } on FirebaseAuthException catch (e) {
-      debugPrint(
-        "Firebase authentication error: ${e.code}",
-      );
+      debugPrint("Firebase authentication error: ${e.code}");
 
       return e.message ?? e.code;
     } catch (e) {
@@ -123,10 +95,7 @@ class FirebaseServices {
       final User? currentUser = _auth.currentUser;
 
       if (currentUser != null) {
-        await _firestore
-            .collection("users")
-            .doc(currentUser.uid)
-            .update({
+        await _firestore.collection("users").doc(currentUser.uid).update({
           "isOnline": false,
           "lastSeen": FieldValue.serverTimestamp(),
         });
@@ -142,8 +111,6 @@ class FirebaseServices {
   }
 }
 
-// Riverpod provider
-final googleAuthMethodProvider =
-Provider<FirebaseServices>((ref) {
+final googleAuthMethodProvider = Provider<FirebaseServices>((ref) {
   return FirebaseServices();
 });

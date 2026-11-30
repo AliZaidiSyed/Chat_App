@@ -22,7 +22,6 @@ class GroupMessageModel {
   });
 
   factory GroupMessageModel.fromMap(Map<String, dynamic> map) {
-    // Handle timestamp more gracefully
     DateTime? timestamp;
     if (map['timestamp'] != null) {
       if (map['timestamp'] is Timestamp) {

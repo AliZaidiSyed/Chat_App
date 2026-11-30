@@ -19,58 +19,56 @@ class UserListTile extends ConsumerWidget {
     final state = ref.watch(userListProvider(user));
     final notifier = ref.read(userListProvider(user).notifier);
 
-    //all users will be displayed expect itself
     return ListTile(
       leading: CircleAvatar(
         backgroundImage: (user.photoURL != null && user.photoURL!.isNotEmpty)
-          ? NetworkImage(user.photoURL!) : null,
+            ? NetworkImage(user.photoURL!)
+            : null,
         child: (user.photoURL == null || user.photoURL!.isEmpty)
             ? Text(user.name.isNotEmpty ? user.name[0].toLowerCase() : "U")
             : null,
       ),
-      title: Text(
-        user.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Consumer(
+        builder: (context, ref, _) {
+          final statusAsync = ref.watch(userStatusProvider(user.uid));
+          return statusAsync.when(
+            data: (isOnline) => Text(
+              isOnline ? "Online" : "Offline",
+              style: TextStyle(color: isOnline ? Colors.green : Colors.grey),
+            ),
+            error: (_, _) => Text(user.email),
+            loading: () => Text(user.email),
+          );
+        },
       ),
-// show online offline status
-subtitle: Consumer(
-    builder:(context,ref,_){
-      final statusAsync=ref.watch(userStatusProvider(user.uid));
-      return statusAsync.when(
-          data: (isOnline)=>Text(
-            isOnline?"Online":
-            "Offline",
-            style: TextStyle(
-                color: isOnline?Colors.green:Colors.grey
-            ),),
-          error:(_,_)=>Text(user.email),
-          loading: ()=>Text(user.email),
-      );
-    }
-    ),
-// Right side action button (chat,add friends, Accept friends etc)
-      trailing: _buildTrailingWidget(context, ref, state, notifier),
+      trailing: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: (MediaQuery.sizeOf(context).width * 0.42)
+              .clamp(0.0, 170.0)
+              .toDouble(),
+        ),
+        child: _buildTrailingWidget(context, ref, state, notifier),
+      ),
     );
   }
 
   Widget _buildTrailingWidget(
-      BuildContext context,
-      WidgetRef ref,
-      UserListTileState state,
-      UserListNotifier notifier,
-      ) {
+    BuildContext context,
+    WidgetRef ref,
+    UserListTileState state,
+    UserListNotifier notifier,
+  ) {
     if (state.isLoading) {
-      //show loading spinner while checking status
       return const SizedBox(
         width: 20,
         height: 20,
         child: CircularProgressIndicator(strokeWidth: 2),
       );
     }
-    // already friends--> show chat button
     if (state.areFriends) {
       return MaterialButton(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         color: Colors.green,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -78,37 +76,43 @@ subtitle: Consumer(
         child: buttonName(Icons.chat, "Chat"),
       );
     }
-//current user sent the request show pending
     if (state.requestStatus == "pending") {
       if (state.isRequestSender) {
         return ElevatedButton(
           onPressed: null,
-          child: SizedBox(
-            height: 32,
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 32),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: const [
                 Icon(Icons.pending_actions, color: Colors.black, size: 20),
                 SizedBox(width: 3),
-                Text(
-                  "Pending",
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.black,
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    "Pending",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                )
+                ),
               ],
             ),
           ),
         );
       } else {
-        //current user received the request show accept button
         return MaterialButton(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           color: Colors.orange,
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           onPressed: () async {
             final result = await notifier.acceptRequest();
             if (result == "success" && context.mounted) {
@@ -131,8 +135,8 @@ subtitle: Consumer(
         );
       }
     }
-    //default --- not friends show add friends button
     return MaterialButton(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       elevation: 0,
       color: Colors.blueAccent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -158,21 +162,23 @@ subtitle: Consumer(
     );
   }
 
-  SizedBox buttonName(IconData icon, String name) {
-    return SizedBox(
-      height: 32,
+  Widget buttonName(IconData icon, String name) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 32),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: Colors.white, size: 18),
           const SizedBox(width: 4),
-          Text(
-            name,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              name,
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -180,7 +186,6 @@ subtitle: Consumer(
     );
   }
 
-//Navigate to chat screen when Chat button clicked
   Future<void> _navigateToChat(BuildContext context) async {
     final currentUserId = FirebaseAuth.instance.currentUser!.uid;
     final chatId = generateChatId(currentUserId, user.uid);
@@ -191,5 +196,4 @@ subtitle: Consumer(
       ),
     );
   }
-//Generate unique chatId between Users
 }

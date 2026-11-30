@@ -5,17 +5,13 @@ class GoogleAuthState {
   final bool isLoading;
   final String? error;
 
-  const GoogleAuthState({
-    this.isLoading = false,
-    this.error,
-  });
+  const GoogleAuthState({this.isLoading = false, this.error});
 }
 
 class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
   final FirebaseServices _googleAuthMethod;
 
-  GoogleAuthNotifier(this._googleAuthMethod)
-      : super(const GoogleAuthState());
+  GoogleAuthNotifier(this._googleAuthMethod) : super(const GoogleAuthState());
 
   void clearError() {
     state = GoogleAuthState(isLoading: state.isLoading);
@@ -31,9 +27,7 @@ class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
 
       if (!mounted) return;
 
-      state = GoogleAuthState(
-        error: result == "success" ? null : result,
-      );
+      state = GoogleAuthState(error: result == "success" ? null : result);
     } catch (e) {
       if (!mounted) return;
 
@@ -43,8 +37,6 @@ class GoogleAuthNotifier extends StateNotifier<GoogleAuthState> {
 }
 
 final googleAuthProvider =
-StateNotifierProvider<GoogleAuthNotifier, GoogleAuthState>((ref) {
-  return GoogleAuthNotifier(
-    ref.watch(googleAuthMethodProvider),
-  );
-});
+    StateNotifierProvider<GoogleAuthNotifier, GoogleAuthState>((ref) {
+      return GoogleAuthNotifier(ref.watch(googleAuthMethodProvider));
+    });

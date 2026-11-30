@@ -8,8 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zego_uikit/zego_uikit.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 
-
-class GroupAudioVideoCallButton extends  ConsumerStatefulWidget {
+class GroupAudioVideoCallButton extends ConsumerStatefulWidget {
   final GroupModel group;
   final bool isVideoCall;
 
@@ -17,31 +16,29 @@ class GroupAudioVideoCallButton extends  ConsumerStatefulWidget {
     super.key,
     required this.group,
     required this.isVideoCall,
-
   });
 
   @override
-  ConsumerState<GroupAudioVideoCallButton> createState() => _GroupAudioVideoCallButtonState();
+  ConsumerState<GroupAudioVideoCallButton> createState() =>
+      _GroupAudioVideoCallButtonState();
 }
 
-class _GroupAudioVideoCallButtonState extends ConsumerState<GroupAudioVideoCallButton> {
-  List<ZegoUIKitUser> _invitees=[];
+class _GroupAudioVideoCallButtonState
+    extends ConsumerState<GroupAudioVideoCallButton> {
+  List<ZegoUIKitUser> _invitees = [];
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _loadInvitees();
   }
+
   Future<void> _loadInvitees() async {
     try {
       final currentUserId = ref.read(groupChatServiceProvider).currentUserId;
       final invitees = <ZegoUIKitUser>[];
-      print(
-        '🔧 Initializing Zego with group name: ${widget.group.groupName}',
-      );
+      print('🔧 Initializing Zego with group name: ${widget.group.groupName}');
       for (final memberId in widget.group.members) {
         if (memberId != currentUserId) {
-          // Fetch user details from Firestore
           final userDoc = await FirebaseFirestore.instance
               .collection('users')
               .doc(memberId)
@@ -52,20 +49,20 @@ class _GroupAudioVideoCallButtonState extends ConsumerState<GroupAudioVideoCallB
 
             invitees.add(ZegoUIKitUser(id: memberId, name: user.name));
           } else {
-            // Fallback if user not found
             invitees.add(ZegoUIKitUser(id: memberId, name: 'User'));
           }
         }
       }
-      if(mounted){
+      if (mounted) {
         setState(() {
-          _invitees=invitees;
+          _invitees = invitees;
         });
       }
     } catch (e) {
       print("Error fetching invitees :$e");
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
@@ -87,32 +84,28 @@ class _GroupAudioVideoCallButtonState extends ConsumerState<GroupAudioVideoCallB
 
       onPressed: (code, message, errorInvitees) async {
         if (code.isEmpty) {
-          // Successfully sent invitation
           _showSuccessSnackbar();
           await _notifyGroupMembers();
         } else {
-          // Error occurred
           _showErrorSnackbar(message);
         }
       },
     ); // ZegoSendCallInvitationButton
   }
 
-
   Future<void> _notifyGroupMembers() async {
     try {
       final currentUser = FirebaseAuth.instance.currentUser;
       if (currentUser == null) return;
 
-      //Send system message about the call
-       await ref
-           .read(groupChatServiceProvider)
-           .sendGroupMessage(
-             groupId: widget.group.groupId,
+      await ref
+          .read(groupChatServiceProvider)
+          .sendGroupMessage(
+            groupId: widget.group.groupId,
             message: widget.isVideoCall
-                 ? '📹 started a video call'
-                 : '📞 started an audio call',
-           );
+                ? '📹 started a video call'
+                : '📞 started an audio call',
+          );
     } catch (e) {
       print('Error notifying group members: $e');
     }

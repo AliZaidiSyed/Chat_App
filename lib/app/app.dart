@@ -28,7 +28,6 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void initState() {
     super.initState();
-    // Keep ZEGOCLOUD lifecycle separate from MaterialApp rebuilds.
     _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
       (user) => _queueZegoUpdate(user),
       onError: (Object error) {
@@ -41,8 +40,8 @@ class _MyAppState extends ConsumerState<MyApp> {
     _zegoOperation = _zegoOperation
         .then((_) => _syncZegoService(user))
         .catchError((Object error) {
-      debugPrint('ZEGOCLOUD operation error: $error');
-    });
+          debugPrint('ZEGOCLOUD operation error: $error');
+        });
   }
 
   Future<void> _syncZegoService(User? user) async {
@@ -92,14 +91,16 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   void dispose() {
     _authSubscription?.cancel();
-    _zegoOperation.then((_) async {
-      if (_initializedUserId != null) {
-        await ZegoUIKitPrebuiltCallInvitationService().uninit();
-        _initializedUserId = null;
-      }
-    }).catchError((Object error) {
-      debugPrint('ZEGOCLOUD cleanup error: $error');
-    });
+    _zegoOperation
+        .then((_) async {
+          if (_initializedUserId != null) {
+            await ZegoUIKitPrebuiltCallInvitationService().uninit();
+            _initializedUserId = null;
+          }
+        })
+        .catchError((Object error) {
+          debugPrint('ZEGOCLOUD cleanup error: $error');
+        });
     super.dispose();
   }
 
@@ -109,8 +110,6 @@ class _MyAppState extends ConsumerState<MyApp> {
       theme: AppTheme.light,
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      // Keep a permanent root route. Authentication decides its contents,
-      // instead of swapping the MaterialApp.home route itself.
       home: const _AuthGate(),
     );
   }
@@ -124,9 +123,8 @@ class _AuthGate extends ConsumerWidget {
     final authState = ref.watch(authStateProvider);
 
     return authState.when(
-      data: (user) => user != null
-          ? const AuthWrapper()
-          : const UserLoginScreen(),
+      data: (user) =>
+          user != null ? const AuthWrapper() : const UserLoginScreen(),
       error: (error, _) => Scaffold(
         body: Center(
           child: Column(
@@ -143,9 +141,8 @@ class _AuthGate extends ConsumerWidget {
           ),
         ),
       ),
-      loading: () => const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }

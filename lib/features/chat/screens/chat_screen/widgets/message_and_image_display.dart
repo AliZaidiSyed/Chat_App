@@ -5,7 +5,6 @@ import 'package:chat_app/features/chat/models/message_model.dart';
 
 import 'package:chat_app/core/utils/time_format.dart';
 
-
 import 'image_full_screen.dart';
 import 'message_status_icon.dart';
 
@@ -28,31 +27,32 @@ class MessageAndImageDisplay extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       child: Row(
-        mainAxisAlignment:
-        isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment: isMe
+            ? MainAxisAlignment.end
+            : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (!isMe) ...[
             CircleAvatar(
               radius: 16,
-              backgroundImage: (otherUser.photoURL != null &&
-                  otherUser.photoURL!.isNotEmpty)
+              backgroundImage:
+                  (otherUser.photoURL != null && otherUser.photoURL!.isNotEmpty)
                   ? NetworkImage(otherUser.photoURL!)
                   : null,
-              child: (otherUser.photoURL == null ||
-                  otherUser.photoURL!.isEmpty)
+              child: (otherUser.photoURL == null || otherUser.photoURL!.isEmpty)
                   ? Text(
-                otherUser.name.isNotEmpty
-                    ? otherUser.name[0].toUpperCase()
-                    : "U",
-                style: const TextStyle(fontSize: 12),
-              )
+                      otherUser.name.isNotEmpty
+                          ? otherUser.name[0].toUpperCase()
+                          : "U",
+                      style: const TextStyle(fontSize: 12),
+                    )
                   : null,
             ),
             const SizedBox(width: 8),
           ],
           Flexible(
             child: Container(
+              constraints: const BoxConstraints(maxWidth: 560),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: isMe ? AppColors.primary : AppColors.incomingBubble,
@@ -64,8 +64,9 @@ class MessageAndImageDisplay extends StatelessWidget {
                 ),
               ),
               child: Column(
-                crossAxisAlignment:
-                isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                crossAxisAlignment: isMe
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (message.imageUrl != null &&
@@ -99,8 +100,8 @@ class MessageAndImageDisplay extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: 4),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         formatTime(message.timestamp ?? DateTime.now()),

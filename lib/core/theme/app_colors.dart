@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-///  shared Modern Minimal Blue palette.
 abstract final class AppColors {
   static const primary = Color(0xFF2563EB);
   static const primaryDark = Color(0xFF1D4ED8);

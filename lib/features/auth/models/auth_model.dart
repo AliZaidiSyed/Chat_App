@@ -1,5 +1,4 @@
 class AuthFormState {
-
   final String name;
   final String email;
   final String password;
@@ -9,9 +8,7 @@ class AuthFormState {
   final bool isLoading;
   final bool isPasswordHidden;
 
-
   AuthFormState({
-
     this.name = "",
     this.email = "",
     this.password = "",
@@ -20,9 +17,7 @@ class AuthFormState {
     this.passwordError,
     this.isLoading = false,
     this.isPasswordHidden = true,
-
   });
-
 
   AuthFormState copyWith({
     String? name,
@@ -33,24 +28,21 @@ class AuthFormState {
     String? passwordError,
     bool? isLoading,
     bool? isPasswordHidden,
-
-
-  }){
+  }) {
     return AuthFormState(
-    name:name?? this.name,
-    email:email?? this.email,
-    password:password?? this.password,
-    nameError:nameError,
-    emailError:emailError,
-    passwordError:passwordError,
-    isLoading:isLoading?? this.isLoading,
-    isPasswordHidden:isPasswordHidden?? this.isPasswordHidden,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      password: password ?? this.password,
+      nameError: nameError,
+      emailError: emailError,
+      passwordError: passwordError,
+      isLoading: isLoading ?? this.isLoading,
+      isPasswordHidden: isPasswordHidden ?? this.isPasswordHidden,
     );
   }
 
   bool get isFormValid =>
-      emailError == null && passwordError == null &&
-          (name.isEmpty || nameError == null);
-
-
+      emailError == null &&
+      passwordError == null &&
+      (name.isEmpty || nameError == null);
 }

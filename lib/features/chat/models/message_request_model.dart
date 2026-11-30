@@ -20,8 +20,7 @@ class MessageRequestModel {
     required this.photoURL,
   });
 
-
-  factory MessageRequestModel.fromMap(Map<String,dynamic> map){
+  factory MessageRequestModel.fromMap(Map<String, dynamic> map) {
     return MessageRequestModel(
       id: map['id'] ?? "",
       senderId: map['senderId'] ?? "",
@@ -36,19 +35,16 @@ class MessageRequestModel {
     );
   }
 
-    Map<String,dynamic> toMap(){
-      return {
-        'id': id,
-        'senderId': senderId,
-        'receiverId': receiverId,
-        'senderName': senderName,
-        'senderEmail': senderEmail,
-        'status': status,
-        'photoURL': photoURL,
-        'createdAt': createdAt,
-
-
-      };
-
-    }
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'senderId': senderId,
+      'receiverId': receiverId,
+      'senderName': senderName,
+      'senderEmail': senderEmail,
+      'status': status,
+      'photoURL': photoURL,
+      'createdAt': createdAt,
+    };
   }
+}

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,57 +28,58 @@ class GoogleLoginScreen extends ConsumerWidget {
       }
     });
 
-    return SizedBox(
-      width: double.infinity,
-      height: 54,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: 54,
+        minWidth: double.infinity,
+      ),
       child: OutlinedButton(
         onPressed: authState.isLoading
             ? null
             : () {
-          authNotifier.clearError();
-          authNotifier.signInWithGoogle();
-        },
+                authNotifier.clearError();
+                authNotifier.signInWithGoogle();
+              },
         style: OutlinedButton.styleFrom(
           backgroundColor: Colors.white,
           foregroundColor: const Color(0xFF0F172A),
-          side: const BorderSide(
-            color: Color(0xFFE2E8F0),
-            width: 1.2,
-          ),
+          side: const BorderSide(color: Color(0xFFE2E8F0), width: 1.2),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
         ),
         child: authState.isLoading
             ? const SizedBox(
-          height: 22,
-          width: 22,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: Color(0xFF2563EB),
-          ),
-        )
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFF2563EB),
+                ),
+              )
             : Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              "assets/images/search.png",
-              height: 24,
-              width: 24,
-              fit: BoxFit.contain,
-            ),
-            const SizedBox(width: 12),
-            const Text(
-              "Continue with Google",
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF0F172A),
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    "assets/images/search.png",
+                    height: 24,
+                    width: 24,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: const Text(
+                      "Continue with Google",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

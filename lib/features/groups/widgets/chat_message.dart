@@ -1,4 +1,3 @@
-
 import 'package:chat_app/core/utils/current_time.dart';
 import 'package:chat_app/features/groups/models/group_message_model.dart';
 import 'package:flutter/material.dart';
@@ -8,58 +7,44 @@ class ChatMessage extends StatelessWidget {
   final GroupMessageModel message;
   final bool isMe;
 
-  const ChatMessage({
-    super.key,
-    required this.message,
-    required this.isMe,
-  });
+  const ChatMessage({super.key, required this.message, required this.isMe});
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = message.imageUrl != null &&
-        message.imageUrl!.isNotEmpty;
+    final hasImage = message.imageUrl != null && message.imageUrl!.isNotEmpty;
 
-    final hasPhoto = message.senderPhotoURL != null &&
-        message.senderPhotoURL!.isNotEmpty;
+    final hasPhoto =
+        message.senderPhotoURL != null && message.senderPhotoURL!.isNotEmpty;
 
     final senderName = message.senderName.isNotEmpty
         ? message.senderName
         : 'User';
 
     return Align(
-      alignment:
-      isMe ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 4,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-
-            // Other user's profile picture
             if (!isMe)
               CircleAvatar(
                 radius: 16,
                 backgroundImage: hasPhoto
                     ? NetworkImage(message.senderPhotoURL!)
                     : null,
-                child: !hasPhoto
-                    ? Text(senderName[0].toUpperCase())
-                    : null,
+                child: !hasPhoto ? Text(senderName[0].toUpperCase()) : null,
               ),
 
-            if (!isMe)
-              const SizedBox(width: 8),
+            if (!isMe) const SizedBox(width: 8),
 
-            // Message bubble
             Flexible(
               child: Container(
                 constraints: BoxConstraints(
-                  maxWidth:
-                  MediaQuery.of(context).size.width * 0.70,
+                  maxWidth: (MediaQuery.sizeOf(context).width * 0.70)
+                      .clamp(0.0, 560.0)
+                      .toDouble(),
                 ),
                 padding: EdgeInsets.all(hasImage ? 5 : 10),
                 decoration: BoxDecoration(
@@ -78,8 +63,6 @@ class ChatMessage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-
-                    // Other member name at top
                     if (!isMe)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
@@ -93,46 +76,39 @@ class ChatMessage extends StatelessWidget {
                         ),
                       ),
 
-                    // Image message
                     if (hasImage)
                       ClipRRect(
                         borderRadius: BorderRadius.circular(7),
                         child: Image.network(
                           message.imageUrl!,
-                          width: MediaQuery.of(context).size.width * 0.62,
+                          width: (MediaQuery.sizeOf(context).width * 0.62)
+                              .clamp(0.0, 496.0)
+                              .toDouble(),
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return const Padding(
                               padding: EdgeInsets.all(15),
-                              child: Icon(
-                                Icons.broken_image,
-                                size: 35,
-                              ),
+                              child: Icon(Icons.broken_image, size: 35),
                             );
                           },
                         ),
                       ),
 
-                    // Text message or image caption
                     if (message.message.isNotEmpty)
                       Padding(
-                        padding: EdgeInsets.only(
-                          top: hasImage ? 6 : 0,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
+                        padding: EdgeInsets.only(top: hasImage ? 6 : 0),
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          crossAxisAlignment: WrapCrossAlignment.end,
+                          spacing: 8,
                           children: [
-                            Flexible(
-                              child: Text(
-                                message.message,
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                ),
+                            Text(
+                              message.message,
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
                               ),
                             ),
-
-                            const SizedBox(width: 8),
 
                             currentTime(
                               message.timestamp,
@@ -145,7 +121,6 @@ class ChatMessage extends StatelessWidget {
                         ),
                       ),
 
-                    // Image without caption
                     if (hasImage && message.message.isEmpty)
                       Align(
                         alignment: Alignment.centerRight,

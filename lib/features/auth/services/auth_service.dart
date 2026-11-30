@@ -21,10 +21,8 @@ class AuthMethod {
         password: password,
       );
 
-      // Update User Profile
       await cred.user!.updateDisplayName(name);
 
-      // Get FCM token
       final token = await NotificationService().getToken();
 
       await _firestore.collection("users").doc(cred.user!.uid).set({
@@ -38,7 +36,6 @@ class AuthMethod {
         "token": token,
       });
 
-      // Update user token & retry if needed
       await NotificationService().updateUserToken(cred.user!.uid);
 
       return "success";
@@ -55,21 +52,19 @@ class AuthMethod {
       if (email.isEmpty || password.isEmpty) {
         return "Please enter all fields";
       }
-      await _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
 
       if (_auth.currentUser != null) {
         final token = await NotificationService().getToken();
 
-        await _firestore.collection("users").doc(_auth.currentUser!.uid).update({
-          "isOnline": true,
-          "lastSeen": FieldValue.serverTimestamp(),
-          "token": token,
-        });
+        await _firestore.collection("users").doc(_auth.currentUser!.uid).update(
+          {
+            "isOnline": true,
+            "lastSeen": FieldValue.serverTimestamp(),
+            "token": token,
+          },
+        );
 
-        // Update user token & retry if needed
         await NotificationService().updateUserToken(_auth.currentUser!.uid);
       }
       return "success";

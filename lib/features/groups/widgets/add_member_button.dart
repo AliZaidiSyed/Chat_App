@@ -32,22 +32,18 @@ class AddMemberButton extends ConsumerWidget {
   }
 
   Future<void> _showAddMemberDialog(BuildContext context, WidgetRef ref) async {
-    // Show loading dialog first
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => const AlertDialog(
         content: SizedBox(
           height: 100,
-          child: Center(
-            child: CircularProgressIndicator(),
-          ),
+          child: Center(child: CircularProgressIndicator()),
         ),
       ),
     );
 
     try {
-      // Fetch available users
       final availableUsers = await ref.read(
         availableMembersProvider(groupId).future,
       );
@@ -67,7 +63,9 @@ class AddMemberButton extends ConsumerWidget {
       if (!context.mounted) return;
       _showMembersListDialog(context, ref, availableUsers);
     } catch (e) {
-      print('Error fetching available members: $e'); // Added print for debugging
+      print(
+        'Error fetching available members: $e',
+      ); // Added print for debugging
       if (!context.mounted) return;
       Navigator.pop(context); // Close loading dialog on error
 
@@ -80,10 +78,10 @@ class AddMemberButton extends ConsumerWidget {
   }
 
   Future<void> _showMembersListDialog(
-      BuildContext context,
-      WidgetRef ref,
-      List<UserModel> availableUsers,
-      ) async {
+    BuildContext context,
+    WidgetRef ref,
+    List<UserModel> availableUsers,
+  ) async {
     final chatService = ref.read(groupChatServiceProvider);
 
     showDialog(
@@ -91,7 +89,7 @@ class AddMemberButton extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text("Add members"),
         content: SizedBox(
-          width: double.maxFinite, // Fix for width constraint inside AlertDialog
+          width: 400, // Fix for width constraint inside AlertDialog
           child: ListView.builder(
             shrinkWrap: true,
             itemCount: availableUsers.length,
@@ -131,7 +129,6 @@ class AddMemberButton extends ConsumerWidget {
                       description: message,
                     );
 
-                    // Refresh the group stream if successful
                     if (isSuccess) {
                       ref.invalidate(groupStreamProvider(groupId));
                     }

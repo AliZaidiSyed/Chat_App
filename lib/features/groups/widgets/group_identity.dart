@@ -25,7 +25,8 @@ class GroupIdentity extends ConsumerWidget {
     return Column(
       children: [
         GestureDetector(
-          onTap: () =>canEdit ? _updateGroupPhoto(context, ref, groupId): null,
+          onTap: () =>
+              canEdit ? _updateGroupPhoto(context, ref, groupId) : null,
           child: Stack(
             children: [
               CircleAvatar(
@@ -34,10 +35,10 @@ class GroupIdentity extends ConsumerWidget {
                     ? NetworkImage(group.groupPhotoURL!)
                     : null,
                 child: group.groupPhotoURL == null
-                    ? Icon(Icons.group, size: 60,)
+                    ? Icon(Icons.group, size: 60)
                     : null,
               ),
-              if(canEdit)
+              if (canEdit)
                 Positioned(
                   bottom: 0,
                   right: 0,
@@ -55,102 +56,95 @@ class GroupIdentity extends ConsumerWidget {
             ],
           ),
         ),
-        SizedBox(height: 5,),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        SizedBox(height: 5),
+        Wrap(
+          alignment: WrapAlignment.center,
           children: [
-            if(!canEdit)
-              Text(group.groupName,
+            if (!canEdit)
+              Text(
+                group.groupName,
+                textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               ),
 
-            if(canEdit)
+            if (canEdit)
               GestureDetector(
-                onTap: ()=>_updateGroupName(context, ref,group.groupName),
+                onTap: () => _updateGroupName(context, ref, group.groupName),
                 child: Text(
                   group.groupName,
+                  textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
                 ),
               ),
           ],
-        )
-
+        ),
       ],
     );
   }
 
-  Future<void> _updateGroupPhoto(BuildContext context,
-      WidgetRef ref,
-      String groupId,) async {
+  Future<void> _updateGroupPhoto(
+    BuildContext context,
+    WidgetRef ref,
+    String groupId,
+  ) async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
-      ref
-          .read(groupUpdateLoadingProvider(groupId).notifier)
-          .state = false;
+      ref.read(groupUpdateLoadingProvider(groupId).notifier).state = false;
       try {
-        final imageUrl = await ref.read(groupChatServiceProvider).uploadImage(
-            File(pickedFile.path), groupId);
+        final imageUrl = await ref
+            .read(groupChatServiceProvider)
+            .uploadImage(File(pickedFile.path), groupId);
         if (imageUrl.isNotEmpty) {
-          await ref.read(groupChatServiceProvider).updateGroupInfo(
-              groupId: groupId, newPhotoURL: imageUrl);
+          await ref
+              .read(groupChatServiceProvider)
+              .updateGroupInfo(groupId: groupId, newPhotoURL: imageUrl);
         }
 
         if (context.mounted) {
-          //set loading to false
-          ref
-              .read(groupUpdateLoadingProvider(groupId).notifier)
-              .state = false;
+          ref.read(groupUpdateLoadingProvider(groupId).notifier).state = false;
         }
 
-
-        //time invalidate
         ref.invalidate(groupStreamProvider(groupId));
       } finally {
         if (context.mounted) {
-          ref
-              .read(groupUpdateLoadingProvider(groupId).notifier)
-              .state = false;
+          ref.read(groupUpdateLoadingProvider(groupId).notifier).state = false;
         }
       }
     }
   }
 
-
-  Future<void> _updateGroupName(BuildContext context,
-      WidgetRef ref,
-      String currentName,) async {
+  Future<void> _updateGroupName(
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+  ) async {
     final controller = TextEditingController(text: currentName);
 
     final result = await showDialog<String>(
       context: context,
-      builder: (context) =>
-          AlertDialog(
-            title: Text("Update Group Name"),
-            content: TextField(
-              controller: controller,
-              decoration: InputDecoration(hintText: "Group name"),
-              autofocus: true,
-            ), // TextField
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text("Cancel"),
-              ), // TextButton
-              TextButton(
-                onPressed: () => Navigator.pop(context, controller.text),
-                child: Text("Update"),
-              ), // TextButton
-            ],
-          ), // AlertDialog
+      builder: (context) => AlertDialog(
+        title: Text("Update Group Name"),
+        content: TextField(
+          controller: controller,
+          decoration: InputDecoration(hintText: "Group name"),
+          autofocus: true,
+        ), // TextField
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text("Cancel"),
+          ), // TextButton
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text("Update"),
+          ), // TextButton
+        ],
+      ), // AlertDialog
     );
     if (!context.mounted) return;
-    if (result != null && result
-        .trim()
-        .isNotEmpty && result != currentName) {
-      ref
-          .read(groupUpdateLoadingProvider(groupId).notifier)
-          .state = true;
+    if (result != null && result.trim().isNotEmpty && result != currentName) {
+      ref.read(groupUpdateLoadingProvider(groupId).notifier).state = true;
     }
     try {
       final updateResult = await ref
@@ -158,10 +152,8 @@ class GroupIdentity extends ConsumerWidget {
           .updateGroupInfo(groupId: groupId, newName: result!.trim());
 
       if (context.mounted) {
-        // set loading to false first before invalidating
         ref.read(groupUpdateLoadingProvider(groupId).notifier).state = false;
 
-        // then invalidate
         ref.invalidate(groupStreamProvider(groupId));
         final message = updateResult == "success"
             ? 'Group name updated'

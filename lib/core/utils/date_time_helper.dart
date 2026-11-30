@@ -1,7 +1,6 @@
 import 'package:chat_app/features/chat/models/message_model.dart';
 
 String formatDateHeader(DateTime? date) {
-  // Use current time if date is null (for new messages)
   final messageDate = date ?? DateTime.now();
 
   final now = DateTime.now();
@@ -53,7 +52,6 @@ bool shouldShowDateHeader(List<MessageModel> messages, int index) {
   final currentMessage = messages[index];
   final nextMessage = messages[index + 1];
 
-  // Treat null timestamps as current time (today)
   final currentTime = currentMessage.timestamp ?? DateTime.now();
   final nextTime = nextMessage.timestamp ?? DateTime.now();
 

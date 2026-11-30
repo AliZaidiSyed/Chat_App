@@ -23,44 +23,40 @@ class MessageModel {
     this.imageUrl,
     this.callType,
     this.callStatus,
-
   });
 
   factory MessageModel.fromMap(Map<String, dynamic> map) {
     return MessageModel(
-        messageId: map['messageId'] ?? '',
-        senderId: map['senderId'] ?? '',
-        senderName: map['senderName'] ?? '',
-        message: map['message'] ?? '',
-        // CHANGE THIS: Keep null timestamps as null, don't convert to DateTime.now()
-        timestamp: map['timestamp'] != null
-            ? (map['timestamp'] is Timestamp
-            ? (map['timestamp'] as Timestamp).toDate()
-            : map['timestamp'] is DateTime
-            ? map['timestamp'] as DateTime
-            : null)
-            : null,
-        readBy: Map<String, DateTime>.from(
-          (map['readBy'] as Map<String, dynamic>?)?.map(
-                (key, value) => MapEntry(
-              key,
-              value is Timestamp
-                  ? value.toDate()
-                  : value is DateTime
-                  ? value
-                  : DateTime.now(),
-            ),
-          ) ??
-              {},
-        ),
-      type: map['type'] ??
-          (map['time'] == 'system' ? 'system' : 'user'),
-        imageUrl: map['imageUrl'],
-        callType: map['callType'],
-        callStatus:  map['callStatus'],
+      messageId: map['messageId'] ?? '',
+      senderId: map['senderId'] ?? '',
+      senderName: map['senderName'] ?? '',
+      message: map['message'] ?? '',
+      timestamp: map['timestamp'] != null
+          ? (map['timestamp'] is Timestamp
+                ? (map['timestamp'] as Timestamp).toDate()
+                : map['timestamp'] is DateTime
+                ? map['timestamp'] as DateTime
+                : null)
+          : null,
+      readBy: Map<String, DateTime>.from(
+        (map['readBy'] as Map<String, dynamic>?)?.map(
+              (key, value) => MapEntry(
+                key,
+                value is Timestamp
+                    ? value.toDate()
+                    : value is DateTime
+                    ? value
+                    : DateTime.now(),
+              ),
+            ) ??
+            {},
+      ),
+      type: map['type'] ?? (map['time'] == 'system' ? 'system' : 'user'),
+      imageUrl: map['imageUrl'],
+      callType: map['callType'],
+      callStatus: map['callStatus'],
     );
-}
-
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -68,7 +64,6 @@ class MessageModel {
       'senderId': senderId,
       'senderName': senderName,
       'message': message,
-      // ✅ If timestamp is null, use FieldValue.serverTimestamp()
       'timestamp': timestamp != null
           ? Timestamp.fromDate(timestamp!)
           : FieldValue.serverTimestamp(),
@@ -77,6 +72,6 @@ class MessageModel {
       'readBy': readBy?.map((k, v) => MapEntry(k, Timestamp.fromDate(v))),
       if (callType != null) 'callType': callType,
       if (callStatus != null) 'callStatus': callStatus,
-
     };
-  }}
+  }
+}
